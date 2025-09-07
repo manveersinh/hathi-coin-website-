@@ -1,0 +1,164 @@
+hathi-coin-site/
+ ├── package.json
+ ├── tailwind.config.js
+ ├── postcss.config.js
+ ├── public/
+ │    ├── index.html
+ │    └── hathi-logo.png   <-- put your coin logo here
+ └── src/
+      ├── index.css
+      ├── index.js
+      ├── App.js
+      └── HathiLanding.jsx
+{
+  "name": "hathi-coin-site",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@react-three/cannon": "^6.6.3",
+    "@react-three/drei": "^9.103.0",
+    "@react-three/fiber": "^8.15.13",
+    "framer-motion": "^11.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-scripts": "5.0.1",
+    "three": "^0.161.0",
+    "tailwindcss": "^3.4.4",
+    "postcss": "^8.4.31",
+    "autoprefixer": "^10.4.19"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build"
+  }
+}
+module.exports = {
+  content: ["./src/**/*.{js,jsx,ts,tsx}"],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+};
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+};
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HathiCoin 🐘</title>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(to bottom right, #6b21a8, #2563eb, #f9a8d4);
+}
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+import "./index.css";
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+import HathiLanding from "./HathiLanding";
+
+function App() {
+  return <HathiLanding />;
+}
+
+export default App;
+import { Canvas, useLoader } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
+import { Physics, useCylinder, usePlane } from "@react-three/cannon";
+import { TextureLoader } from "three";
+
+// Coin component with physics
+function Coin({ textureUrl, position }) {
+  const texture = useLoader(TextureLoader, textureUrl);
+  const [ref] = useCylinder(() => ({
+    mass: 1,
+    position,
+    args: [0.8, 0.8, 0.1, 64],
+  }));
+
+  return (
+    <mesh ref={ref} castShadow>
+      <cylinderGeometry args={[0.8, 0.8, 0.1, 64]} />
+      {/* Front */}
+      <meshStandardMaterial map={texture} />
+      {/* Edge */}
+      <meshStandardMaterial attach="material-1" color="#ffd700" />
+      {/* Back */}
+      <meshStandardMaterial attach="material-2" map={texture} />
+    </mesh>
+  );
+}
+
+// Ground plane
+function Ground() {
+  const [ref] = usePlane(() => ({
+    rotation: [-Math.PI / 2, 0, 0],
+    position: [0, -2, 0],
+  }));
+  return (
+    <mesh ref={ref} receiveShadow>
+      <planeGeometry args={[50, 50]} />
+      <meshStandardMaterial color="#111" />
+    </mesh>
+  );
+}
+
+export default function HathiLanding() {
+  return (
+    <div className="min-h-screen text-white">
+      <section className="h-screen flex flex-col items-center justify-center relative">
+        <div className="relative w-full h-[600px]">
+          <Canvas shadows>
+            <ambientLight intensity={0.6} />
+            <directionalLight position={[5, 10, 5]} intensity={1.2} castShadow />
+
+            <Physics gravity={[0, -9.8, 0]}>
+              <Coin textureUrl="/hathi-logo.png" position={[-2, 5, -2]} />
+              <Coin textureUrl="/hathi-logo.png" position={[2, 8, -1]} />
+              <Coin textureUrl="/hathi-logo.png" position={[0, 10, -3]} />
+              <Coin textureUrl="/hathi-logo.png" position={[3, 12, -2]} />
+              <Coin textureUrl="/hathi-logo.png" position={[-3, 15, -1]} />
+              <Ground />
+            </Physics>
+
+            <OrbitControls enableZoom={false} />
+          </Canvas>
+        </div>
+        <h1 className="text-5xl font-bold mt-6">🐘 HathiCoin</h1>
+        <p className="mt-4 text-center text-lg max-w-xl text-pink-100">
+          Welcome to HathiCoin — The Solana Stampede Begins with Power, Culture,
+          and Community.
+        </p>
+      </section>
+    </div>
+  );
+}
+git clone https://github.com/YOUR-USERNAME/hathi-coin-site.git
+cd hathi-coin-site
+npm install
+npm start
+git add .
+git commit -m "HathiCoin site with 3D physics"
+git push origin main
